@@ -33,16 +33,16 @@ before destructive calls.
 
 ```mermaid
 flowchart LR
-    client["MCP client<br>(AI agent)"] -- "OAuth 2.1 + MCP<br>(streamable HTTP)" --> server
+    client["AI agents / MCP clients<br>(claude.ai, Claude Code)"] -- "OAuth 2.1 + MCP<br>(streamable HTTP)" --> server
     subgraph server["brain-mcp"]
         oauth["OAuth server<br>(proxy to OIDC)"]
-        tools["MCP tools"]
-        clone[("git clone<br>of the notes")]
+        tools["MCP tools<br>list, search, read_note, write_note,<br>edit_note, move_note, delete_note"]
+        clone[("git clone of the notes<br>(vault)")]
         tools --> clone
     end
     oauth -- "OIDC login" --> idp["Identity provider"]
-    clone -- "pull / push<br>(SSH deploy key)" --> repo["Notes repository"]
-    repo -- "pull / push" --> others["Other machines<br>and editors"]
+    clone -- "pull before read/write,<br>commit + push on every write<br>(SSH deploy key)" --> repo["Notes git repository"]
+    others["Other tools editing the same repo<br>(PCs, coding agents, Obsidian)"] -- "pull / push" --> repo
 ```
 
 - The server is its own OAuth authorization server for MCP clients (dynamic client registration,
